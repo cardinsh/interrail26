@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interrail 2026 · Trip Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#F3EEE2; --surface:#FFFDF8; --surface2:#EFE8D8; --ink:#1C1A15; --muted:#6B6555;
+  --line:#DAD2BE; --brass:#B16B2E; --brass-soft:#F0DEC4; --teal:#2C6E63; --red:#A6402E;
+  --green:#3F6E2A; --shadow:0 1px 0 rgba(0,0,0,.04);
+}
+[data-theme="dark"]{
+  --bg:#14130E; --surface:#1E1C16; --surface2:#262318; --ink:#ECE6D6; --muted:#9C9582;
+  --line:#332F22; --brass:#E0A05A; --brass-soft:#3A2E1B; --teal:#5FB6A6; --red:#E08A78;
+  --green:#9CC470; --shadow:none;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Hanken Grotesk',sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.mono{font-family:'Space Mono',monospace}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 96px}
+.hidden{display:none!important}
+
+/* login */
+#login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
+.kicker{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+#login h1{font-size:clamp(40px,13vw,60px);margin:6px 0 4px}
+#login p.sub{color:var(--muted);margin-bottom:28px}
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.namebtn{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 6px;font:500 15px 'Hanken Grotesk';color:var(--ink);cursor:pointer}
+.namebtn[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#fff}
+.pinrow{display:flex;gap:8px;margin-bottom:10px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--brass)}
+.btn{background:var(--brass);color:#fff;border:none;border-radius:10px;padding:13px 16px;font:500 15px 'Hanken Grotesk';cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 14px;font-size:13px;border-radius:8px}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+
+/* top bar */
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:560px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.brand{font-family:'Bricolage Grotesque';font-weight:700;font-size:18px;letter-spacing:-.02em}
+.brand small{display:block;font:400 11px 'Space Mono';letter-spacing:.1em;color:var(--brass);text-transform:uppercase}
+.spacer{flex:1}
+.icon{background:var(--surface);border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:9px;display:grid;place-items:center;cursor:pointer;font-size:13px;font-weight:500}
+nav.tabs{max-width:560px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;background:transparent;border:none;color:var(--muted);font:500 14px 'Hanken Grotesk';padding:7px 12px;border-radius:20px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.card.dim{opacity:.42}
+.sec-h{font-size:13px;font-family:'Space Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:26px 2px 6px}
+.row2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pill{display:inline-block;font:500 11px 'Hanken Grotesk';padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.pill.req{color:var(--red);border-color:var(--red)}
+.pill.opt{color:var(--teal);border-color:var(--teal)}
+.pill.flag{color:var(--brass);border-color:var(--brass)}
+.t-date{font-family:'Space Mono';font-size:12px;color:var(--muted);letter-spacing:.05em}
+.t-city{font-family:'Bricolage Grotesque';font-weight:700;font-size:22px;margin:1px 0 2px}
+.t-train{font-size:14px;margin:8px 0 4px}
+.t-train b{font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.xsmall{font-size:12px}
+a{color:var(--brass)}
+.maplink{display:inline-flex;align-items:center;gap:5px;font:500 13px 'Hanken Grotesk';text-decoration:none}
+.bignum{font-family:'Bricolage Grotesque';font-weight:700;font-size:clamp(44px,16vw,72px);line-height:1;letter-spacing:-.03em}
+.cd{display:flex;gap:14px;margin-top:4px}
+.cd div{text-align:center}
+.cd .n{font-family:'Space Mono';font-weight:700;font-size:28px}
+.cd .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tick{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.tick:last-child{border-bottom:none}
+.tick input{width:18px;height:18px;flex:none;accent-color:var(--brass)}
+.tick.done span{text-decoration:line-through;color:var(--muted)}
+.del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px}
+.vote{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:4px 11px;font:500 13px 'Hanken Grotesk';color:var(--ink);cursor:pointer}
+.vote.on{background:var(--brass);border-color:var(--brass);color:#fff}
+.tag{font:500 11px 'Hanken Grotesk';padding:2px 8px;border-radius:6px;background:var(--brass-soft);color:var(--brass)}
+.banner{background:var(--brass-soft);color:var(--brass);border:1px solid var(--brass);border-radius:10px;padding:9px 12px;font-size:12px;margin:12px 0}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.tbl{width:100%;font-size:13px;border-collapse:collapse}
+.tbl td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:last-child{text-align:right;font-family:'Space Mono';font-size:12px}
+.who{font:400 11px 'Space Mono';color:var(--muted);letter-spacing:.04em;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="kicker">Eastern Europe · 27 Jun – 11 Jul 2026</div>
+  <h1>Interrail '26</h1>
+  <p class="sub">Pick your name and set a 4-digit PIN (first time logs you in and saves it).</p>
+  <div class="names" id="names"></div>
+  <div class="pinrow"><input id="pin" type="tel" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"></div>
+  <button class="btn" id="loginBtn">Enter trip</button>
+  <div class="err" id="loginErr"></div>
+  <div class="note" id="modeNote"></div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header>
+    <div class="bar">
+      <div class="brand">Interrail '26<small id="whoami">—</small></div>
+      <div class="spacer"></div>
+      <button class="icon" id="themeBtn" aria-label="Toggle dark mode">☾</button>
+      <button class="icon" id="logoutBtn" aria-label="Log out">Exit</button>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <main class="wrap" id="view"></main>
+</div>
+
+<script>
+/* ============================================================
+   SUPABASE — paste your two values between the quotes, then
+   re-upload. Until then the app runs in LOCAL mode on each
+   phone (logins/board are per-device, not shared).
+   ============================================================ */
+const SUPABASE_URL = "https://rbjpthqeyhqbrymbrcxp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_q24O_ceZVYqb7UlXz-vz8w_dmW4_o84";
+
+const MEMBERS = ["Olly","Milo","Alf","Tom","Jake","Luca"];
+const LEAVES = { Jake:"Berlin (1 Jul)", Luca:"Budapest (6 Jul)" };
+
+/* ---------- data layer (Supabase or localStorage) ---------- */
+const DB = {
+  sb:null, ready:false,
+  init(){ try{ if(SUPABASE_URL.indexOf("http")===0 && window.supabase){ this.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY); this.ready=true; } }catch(e){} },
+  L(k,d){ try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d} },
+  S(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} },
+  async login(name,pin){
+    if(this.ready){
+      let {data}=await this.sb.from("members").select("*").eq("name",name).maybeSingle();
+      if(!data){ await this.sb.from("members").insert({name,pin}); return {name,pin,plan:{},packing:[],spending:[]}; }
+      if(!data.pin){ await this.sb.from("members").update({pin}).eq("name",name); data.pin=pin; }
+      else if(data.pin!==pin) return null;
+      return data;
+    }
+    let m=this.L("mem_"+name,null);
+    if(!m){ m={name,pin,plan:{},packing:[],spending:[]}; this.S("mem_"+name,m); return m; }
+    if(m.pin&&m.pin!==pin) return null;
+    if(!m.pin){ m.pin=pin; this.S("mem_"+name,m); }
+    return m;
+  },
+  async saveMember(name,patch){
+    if(this.ready){ await this.sb.from("members").update(patch).eq("name",name); }
+    else { let m=this.L("mem_"+name,{name}); Object.assign(m,patch); this.S("mem_"+name,m); }
+  },
+  async getBars(){
+    if(this.ready){ let {data}=await this.sb.from("bar_spots").select("*").order("votes",{ascending:false}); return data||[]; }
+    return this.L("bars",SEED_BARS);
+  },
+  async addBar(b){
+    if(this.ready){ await this.sb.from("bar_spots").insert(b); }
+    else { let a=this.L("bars",SEED_BARS); a.unshift(Object.assign({id:Date.now(),votes:0,voters:[]},b)); this.S("bars",a); }
+  },
+  async updateBar(id,patch){
+    if(this.ready){ await this.sb.from("bar_spots").update(patch).eq("id",id); }
+    else { let a=this.L("bars",SEED_BARS); a=a.map(x=>x.id===id?Object.assign(x,patch):x); this.S("bars",a); }
+  },
+  async deleteBar(id){
+    if(this.ready){ await this.sb.from("bar_spots").delete().eq("id",id); }
+    else { let a=this.L("bars",SEED_BARS).filter(x=>x.id!==id); this.S("bars",a); }
+  },
+  async getShared(k){
+    if(this.ready){ let {data}=await this.sb.from("shared_links").select("value").eq("key",k).maybeSingle(); return data?data.value:""; }
+    return this.L("shared_"+k,"");
+  },
+  async setShared(k,v){
+    if(this.ready){ await this.sb.from("shared_links").upsert({key:k,value:v}); }
+    else this.S("shared_"+k,v);
+  }
+};
+
+const SEED_BARS = [
+  {id:1,city:"Berlin",place:"Matrix",note:"Big tourist-friendly club, reliably good night.",author:"Abdul (rec)",votes:0,voters:[]},
+  {id:2,city:"Berlin",place:"Escape",note:"Very good club.",author:"Abdul (rec)",votes:0,voters:[]},
+  {id:3,city:"Berlin",place:"Mein Haus am See",note:"Good bar. For proper edgy Berlin be ready for some weird stuff.",author:"Abdul (rec)",votes:0,voters:[]},
+  {id:4,city:"Prague",place:"Azra dining bar",note:"Best pub of the whole trip. Beers ~£1.50, happy hour ~3-5pm, litre for ~£1. Ask for Vitaly.",author:"Abdul (rec)",votes:0,voters:[]},
+  {id:5,city:"Prague",place:"Hany Bany",note:"Bar with a long happy hour.",author:"Abdul (rec)",votes:0,voters:[]},
+  {id:6,city:"Prague",place:"Karlovy Lazne",note:"Famous 5-storey club. Good not great. Worth a look. Duplex also very good.",author:"Abdul (rec)",votes:0,voters:[]},
+  {id:7,city:"Budapest",place:"Sark2",note:"Unreal. Get the shots deal — ~20 shots for £8.",author:"Abdul (rec)",votes:0,voters:[]},
+  {id:8,city:"Budapest",place:"Fogas (Instant-Fogas)",note:"Complex of ~10 different rooms. The one club worth going to. Heads up: clubs 21+ at weekends — go on weekdays.",author:"Abdul (rec)",votes:0,voters:[]}
+];
+
+/* ---------- static trip content ---------- */
+function mapL(name,city){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name+", "+city); }
+
+const TIMETABLE = [
+ {date:"Sat 27 Jun",city:"Amsterdam",train:"London St Pancras Intl → Amsterdam Centraal",dur:"~4h · Eurostar, direct (stops Brussels & Rotterdam — stay on board)",resv:"req",hostel:"Hostel The Globe Center",who:MEMBERS},
+ {date:"Sun 28 Jun",city:"Amsterdam",train:"Free day in Amsterdam",dur:"",resv:"",hostel:"Hostel The Globe Center",who:MEMBERS},
+ {date:"Mon 29 Jun",city:"Berlin",train:"Amsterdam Centraal → Berlin Hbf",dur:"~5h50 · ICE, direct",resv:"opt",hostel:"MEININGER East Side Gallery",who:MEMBERS},
+ {date:"Tue 30 Jun",city:"Berlin",train:"Free day in Berlin",dur:"",resv:"",hostel:"MEININGER East Side Gallery",who:MEMBERS},
+ {date:"Wed 1 Jul",city:"Prague",train:"Berlin Hbf → Prague hl.n.",dur:"~4h · EuroCity, direct (only a few/day — reserve)",resv:"opt",hostel:"Clown and Bard",who:["Olly","Milo","Alf","Tom","Luca"],note:"Jake heads home from Berlin today."},
+ {date:"Thu 2 Jul",city:"Prague",train:"Free day in Prague",dur:"",resv:"",hostel:"Clown and Bard",who:["Olly","Milo","Alf","Tom","Luca"]},
+ {date:"Fri 3 Jul",city:"Vienna",train:"Prague hl.n. → Vienna Hbf",dur:"~4h15 · railjet, direct",resv:"opt",hostel:"a&o Wien Hauptbahnhof",who:["Olly","Milo","Alf","Tom","Luca"]},
+ {date:"Sat 4 Jul",city:"Budapest",train:"Vienna Hbf → Budapest Keleti",dur:"3h17 · railjet, direct",resv:"opt",hostel:"a&o Budapest City",who:["Olly","Milo","Alf","Tom","Luca"]},
+ {date:"Sun 5 Jul",city:"Budapest",train:"Free day in Budapest",dur:"",resv:"",hostel:"a&o Budapest City",who:["Olly","Milo","Alf","Tom","Luca"]},
+ {date:"Mon 6 Jul",city:"Vienna",train:"Budapest Keleti → Vienna Hbf",dur:"2h40 · railjet, direct",resv:"opt",hostel:"Do Step Inn Home",who:["Olly","Milo","Alf","Tom"],note:"Luca heads home from Budapest today."},
+ {date:"Tue 7 Jul",city:"Munich",train:"Vienna Hbf → Munich Hbf",dur:"4h15 · railjet, direct",resv:"opt",hostel:"Jaeger's Munich",who:["Olly","Milo","Alf","Tom"]},
+ {date:"Wed 8 Jul",city:"Munich",train:"Free day in Munich",dur:"",resv:"",hostel:"Jaeger's Munich",who:["Olly","Milo","Alf","Tom"]},
+ {date:"Thu 9 Jul",city:"Home",train:"Munich Airport (MUC) → London Gatwick · easyJet",dur:"Dep 21:50 → Arr 22:55 (UK). Full last day in Munich.",resv:"",hostel:"—",who:["Olly","Milo","Alf","Tom"]}
+];
+
+const HOSTELS = [
+ {city:"Amsterdam",name:"Hostel The Globe Center",dates:"27–29 Jun · 2 nights",room:"6-bed private ensuite",dep:"£103.23",cancel:"Free until 23:59, 24 Jun (48h)",station:"From Amsterdam Centraal",consent:null,link:"https://www.hostelworld.com/pwa/hosteldetails.php/Hostel-the-Globe-Center/Amsterdam/5487"},
+ {city:"Berlin",name:"MEININGER East Side Gallery",dates:"29 Jun–1 Jul · 2 nights",room:"2× 3-bed private ensuite",dep:"£82.02",cancel:"Free until 24h before arrival",station:"From Berlin Hbf",consent:"Under-18s: parental agreement",link:"https://www.hostelworld.com/pwa/hosteldetails.php/MEININGER-Berlin-East-SideGallery/Berlin/280374"},
+ {city:"Prague",name:"Clown and Bard",dates:"1–3 Jul · 2 nights",room:"2× 3-bed private ensuite",dep:"£55.15",cancel:"Check booking",station:"From Praha hl.n.",consent:"Parental agreement form (link in booking email)",link:"https://www.hostelworld.com/pwa/hosteldetails.php/Clown-and-Bard/Prague/1058"},
+ {city:"Vienna",name:"a&o Wien Hauptbahnhof",dates:"3–4 Jul · 1 night",room:"6-bed private ensuite",dep:"£31.37",cancel:"Free until 1 day before arrival",station:"By Wien Hauptbahnhof",consent:"Signed parental consent + copy of parent's ID",link:"https://www.hostelworld.com/pwa/hosteldetails.php/a-o-Wien-Hauptbahnhof/Vienna/72492"},
+ {city:"Budapest",name:"a&o Budapest City",dates:"4–6 Jul · 2 nights",room:"6-bed private ensuite",dep:"£34.01",cancel:"Free until 1 day before arrival",station:"From Budapest Keleti",consent:"Signed parental consent + copy of parent's ID",link:"https://www.hostelworld.com/pwa/hosteldetails.php/a-o-Budapest-City/Budapest/308080"},
+ {city:"Vienna",name:"Do Step Inn Home",dates:"6–7 Jul · 1 night",room:"2× twin private ensuite",dep:"£32.30",cancel:"Free until 23:59, 3 Jul",station:"From Wien Hbf",consent:null,link:"https://www.hostelworld.com/pwa/hosteldetails.php/Do-Step-Inn-Home/Vienna/5513"},
+ {city:"Munich",name:"Jaeger's Munich",dates:"7–9 Jul · 2 nights",room:"4-bed private ensuite",dep:"£71.99",cancel:"≥24h before check-in, IN WRITING",station:"Near München Hbf",consent:"Under-18s: permission notice from parent/guardian",link:"https://www.hostelworld.com/pwa/hosteldetails.php/Jaeger-s-Munich/Munich/4274"}
+];
+
+const PASSES = [
+ {name:"Olly, Milo, Alf, Tom",pass:"7 days within 1 month",days:"27 Jun · 29 Jun · 1 · 3 · 4 · 6 · 7 Jul",approx:"~£240"},
+ {name:"Luca",pass:"5 days within 1 month",days:"27 Jun · 29 Jun · 1 · 3 · 4 Jul",approx:"~£215"},
+ {name:"Jake",pass:"4 days within 1 month (minimum)",days:"27 Jun · 29 Jun (+spare)",approx:"~£180"}
+];
+
+const WORLDCUP = [
+ {d:"Sat 27 Jun",r:"Final group-stage matches",w:"Last round of groups — who qualifies decided"},
+ {d:"Sun 28 Jun – Fri 3 Jul",r:"Round of 32",w:"2–4 games/day · CEST kickoffs ~18:00, 21:00–23:00, and 02:00–03:30 (Mexico late ones)"},
+ {d:"Sat 4 Jul – Tue 7 Jul",r:"Round of 16",w:"2 games/day · CEST ~18:00–23:00, some 01:00–02:00"},
+ {d:"Wed 8 Jul",r:"Rest day",w:"No matches"},
+ {d:"Thu 9 Jul",r:"Quarter-finals begin",w:"You fly home this evening (21:50)"}
+];
+
+const PACKING_SEED = ["Passport (issued <10y, valid 3m+ after trip)","Interrail pass in Rail Planner app","Eurostar reservation","easyJet boarding pass + hold-bag booked","Travel insurance docs","GHIC / EHIC card","Parental consent letter + copy of parent ID","Phone + charger + EU plug adapter","Power bank","Cash: EUR + some CZK (Prague) + HUF (Budapest)","Card with no foreign-transaction fees"];
+
+/* ---------- app state ---------- */
+let ME=null, selName=null, TAB="Home", BARS=[];
+const $=id=>document.getElementById(id);
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+
+/* ---------- login ---------- */
+function buildLogin(){
+  DB.init();
+  $("modeNote").textContent = DB.ready ? "Connected — logins and the spots board are shared across everyone." : "Local mode: paste your Supabase keys into the file to switch on shared logins + board. Until then it works per-device.";
+  $("names").innerHTML = MEMBERS.map(n=>`<button class="namebtn" data-n="${n}">${n}</button>`).join("");
+  $("names").querySelectorAll(".namebtn").forEach(b=>b.onclick=()=>{selName=b.dataset.n;$("names").querySelectorAll(".namebtn").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  $("loginBtn").onclick=doLogin;
+  $("pin").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+  const last=DB.L("lastUser",null);
+  if(last){ selName=last.name; $("pin").value=last.pin; const b=$("names").querySelector(`[data-n="${last.name}"]`); if(b)b.setAttribute("aria-pressed","true"); }
+}
+async function doLogin(){
+  $("loginErr").textContent="";
+  if(!selName){$("loginErr").textContent="Pick your name first.";return;}
+  const pin=$("pin").value.trim();
+  if(pin.length<4){$("loginErr").textContent="PIN must be at least 4 digits.";return;}
+  $("loginBtn").textContent="…";
+  const m=await DB.login(selName,pin);
+  $("loginBtn").textContent="Enter trip";
+  if(!m){$("loginErr").textContent="Wrong PIN for "+selName+".";return;}
+  ME={name:m.name,plan:m.plan||{},packing:(m.packing&&m.packing.length?m.packing:PACKING_SEED.map(t=>({t,done:false}))),spending:m.spending||[]};
+  DB.S("lastUser",{name:selName,pin});
+  startApp();
+}
+
+/* ---------- app shell ---------- */
+const TABLIST=["Home","Timetable","Stays","Travel","Money","Bars","World Cup","Me"];
+function startApp(){
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("whoami").textContent=ME.name+(LEAVES[ME.name]?" · home from "+LEAVES[ME.name]:" · full trip");
+  $("tabs").innerHTML=TABLIST.map(t=>`<button class="tab" data-t="${t}">${t}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render();});
+  $("logoutBtn").onclick=()=>{DB.S("lastUser",null);location.reload();};
+  $("themeBtn").onclick=toggleTheme;
+  render();
+}
+function render(){
+  $("tabs").querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===TAB));
+  const v=$("view");
+  if(TAB==="Home")v.innerHTML=vHome();
+  else if(TAB==="Timetable")v.innerHTML=vTimetable();
+  else if(TAB==="Stays")v.innerHTML=vStays();
+  else if(TAB==="Travel")v.innerHTML=vTravel();
+  else if(TAB==="Money")v.innerHTML=vMoney();
+  else if(TAB==="World Cup")v.innerHTML=vWorldCup();
+  else if(TAB==="Bars"){v.innerHTML='<div class="sec-h">Loading spots…</div>';loadBars();}
+  else if(TAB==="Me")v.innerHTML=vMe();
+  wireView();
+  window.scrollTo(0,0);
+}
+
+/* ---------- views ---------- */
+function vHome(){
+  const dep=new Date("2026-06-27T08:00:00Z"), now=new Date();
+  const days=Math.max(0,Math.ceil((dep-now)/86400000));
+  return `
+  <div class="card" style="text-align:center">
+    <div class="kicker">Departure · 27 June</div>
+    <div class="bignum" id="cdDays">${days}</div>
+    <div class="muted small">days until London St Pancras</div>
+  </div>
+  <div class="card">
+    <div class="row2"><h3 style="font-size:17px">Who's on the trip</h3></div>
+    <p class="small" style="margin-top:6px">All six to Berlin → <b>Jake</b> home from Berlin (1 Jul) → five to Budapest → <b>Luca</b> home from Budapest (6 Jul) → Olly, Milo, Alf, Tom finish in Munich and fly home 9 Jul.</p>
+  </div>
+  <div class="card">
+    <div class="row2"><h3 style="font-size:17px">Shared photo album</h3></div>
+    <p class="xsmall muted" style="margin:4px 0 8px">Anyone can paste/replace the group album link.</p>
+    <input id="albumIn" placeholder="Paste album link…">
+    <div class="addrow"><button class="btn sm" id="albumSave">Save link</button><a class="btn sm ghost" id="albumOpen" href="#" style="text-decoration:none;display:none">Open album</a></div>
+  </div>
+  <div class="card" style="border-color:var(--red)">
+    <div class="row2"><h3 style="font-size:17px">Emergency</h3><span class="pill req">112</span></div>
+    <p class="small" style="margin-top:6px"><b>112</b> works in every country on the route (ask for English). Group leader: <b id="leadName">— add in code/Me</b>. For consular help, contact the nearest British Embassy (Berlin, Vienna, Budapest, Prague, The Hague). Keep paper + digital passport copies, stored separately.</p>
+  </div>`;
+}
+function legTag(who){
+  const on=who.includes(ME.name);
+  return on?"":'<div class="who">Not on your route</div>';
+}
+function vTimetable(){
+  let out=`<div class="sec-h">Day by day · greyed = not your leg</div>`;
+  TIMETABLE.forEach(t=>{
+    const on=t.who.includes(ME.name);
+    const resv = t.resv==="req"?'<span class="pill req">Reserve · compulsory</span>': t.resv==="opt"?'<span class="pill opt">Reserve · optional</span>':'';
+    out+=`<div class="card ${on?"":"dim"}">
+      <div class="row2"><span class="t-date">${t.date}</span>${resv}</div>
+      <div class="t-city">${t.city}</div>
+      <div class="t-train"><b>${esc(t.train)}</b></div>
+      ${t.dur?`<div class="small muted">${esc(t.dur)}</div>`:""}
+      ${t.hostel!=="—"?`<div class="small" style="margin-top:6px">Stay: ${esc(t.hostel)}</div>`:""}
+      ${t.note?`<div class="small" style="margin-top:6px;color:var(--brass)">${esc(t.note)}</div>`:""}
+      ${legTag(t.who)}
+    </div>`;
+  });
+  return out;
+}
+function vStays(){
+  let out=`<div class="sec-h">Hostels · tap map for directions from the station</div>`;
+  HOSTELS.forEach(h=>{
+    out+=`<div class="card">
+      <div class="row2"><div><span class="t-date">${h.city}</span><div class="t-city" style="font-size:18px">${esc(h.name)}</div></div>${h.consent?'<span class="pill flag">Consent</span>':''}</div>
+      <table class="tbl" style="margin-top:8px">
+        <tr><td>Dates</td><td>${h.dates}</td></tr>
+        <tr><td>Room</td><td>${esc(h.room)}</td></tr>
+        <tr><td>Deposit</td><td>${h.dep}</td></tr>
+        <tr><td>Cancellation</td><td>${esc(h.cancel)}</td></tr>
+        ${h.consent?`<tr><td>Under-18</td><td>${esc(h.consent)}</td></tr>`:""}
+      </table>
+      <div class="addrow" style="gap:14px;margin-top:10px">
+        <a class="maplink" href="${mapL(h.name,h.city)}">▸ Map (${esc(h.station)})</a>
+        <a class="maplink" href="${h.link}">▸ Hostelworld</a>
+      </div>
+    </div>`;
+  });
+  return out;
+}
+function vTravel(){
+  return `
+  <div class="sec-h">Out: Eurostar</div>
+  <div class="card">
+    <div class="t-train"><b>London St Pancras Intl → Amsterdam Centraal</b></div>
+    <div class="small muted">27 Jun · direct (~4h)</div>
+    <p class="small" style="margin-top:8px"><span class="pill req">€35 passholder reservation — compulsory</span> Book at interrail.eu reservations once your pass is bought — quota is limited and sells out, so do it early. (€61 means you're not in the passholder flow / no pass yet.)</p>
+    <p class="small" style="margin-top:8px"><b>Passport control + EES biometrics happen at St Pancras before boarding</b> — arrive 60–90 min early. Passport must be issued &lt;10 years before 27 Jun and valid 3+ months after you leave. No ETIAS needed yet.</p>
+    <a class="maplink" href="https://www.interrail.eu/en/book-reservations">▸ Book Eurostar reservation</a>
+  </div>
+  <div class="sec-h">Home: easyJet flight</div>
+  <div class="card">
+    <div class="t-train"><b>Munich Airport (MUC) → London Gatwick (LGW)</b></div>
+    <div class="small muted">Thu 9 Jul · dep 21:50 → arr 22:55 (UK)</div>
+    <table class="tbl" style="margin-top:8px">
+      <tr><td>Bags</td><td>1 small under-seat bag free — book a hold bag online (~£48 at gate)</td></tr>
+      <tr><td>To airport</td><td>München Hbf → MUC: S-Bahn S1/S8, ~45 min, ~€13</td></tr>
+      <tr><td>Timing</td><td>At MUC ~19:50 · leave hostel ~18:15 · day is free</td></tr>
+    </table>
+    <p class="xsmall muted" style="margin-top:8px">Check everyone's on the same booking and a hold bag is added.</p>
+  </div>
+  <div class="sec-h">Interrail passes</div>
+  ${PASSES.map(p=>`<div class="card"><div class="row2"><b>${p.name}</b><span class="tag">${p.approx}</span></div><div class="small" style="margin-top:4px">${p.pass}</div><div class="xsmall muted mono" style="margin-top:4px">${p.days}</div></div>`).join("")}
+  <div class="card" style="background:var(--surface2)">
+    <b class="small">Activate a travel day</b>
+    <p class="xsmall" style="margin-top:6px">In the Rail Planner app: add the pass (enter pass number + name), connect it on your first journey and pick the start date, then add each train to a travel day. Show the QR + activated day to the conductor.</p>
+  </div>
+  <div class="sec-h">Documents to carry (no scans stored here)</div>
+  <div class="card"><p class="small">Passport · Interrail pass · Eurostar reservation · easyJet boarding pass + hold bag · travel insurance · GHIC/EHIC · signed parental consent + copy of parent ID · hostel consent forms (Berlin, Prague, Vienna, Budapest, Munich) · EUR + CZK + HUF cash. Keep your own scans in your private cloud.</p></div>`;
+}
+function vMoney(){
+  return `
+  <div class="banner">Currency check: euros in NL, Germany & Austria — but <b>Prague = Czech koruna (CZK)</b> and <b>Budapest = forint (HUF)</b>. Bring a no-FX-fee card + a little local cash.</div>
+  <div class="sec-h">Rough per-person costs</div>
+  <div class="card"><table class="tbl">
+    <tr><td>Hostels (Olly/Milo/Alf/Tom)</td><td>~£558</td></tr>
+    <tr><td>Hostels (Luca, to Budapest)</td><td>~£411</td></tr>
+    <tr><td>Daily food & drink</td><td>~£45 / day</td></tr>
+    <tr><td>Interrail pass</td><td>£180–£240</td></tr>
+    <tr><td>Eurostar reservation</td><td>€35 + ~€2</td></tr>
+    <tr><td>Tourist tax</td><td>paid at hostels</td></tr>
+  </table>
+  <p class="xsmall muted" style="margin-top:8px">Reconcile hostel totals against your booking confirmation emails — the cost table and bookings differed. Track your own spend in the Me tab.</p></div>`;
+}
+function vWorldCup(){
+  let out=`<div class="banner">Your window covers the Round of 32, Round of 16 and the first quarter-finals. Kickoffs are mostly evening/early-hours CEST, so days stay free. Teams confirmed after the group stage — live bracket on BBC Sport / ITV / FIFA.</div>`;
+  WORLDCUP.forEach(m=>{
+    out+=`<div class="card"><div class="row2"><span class="t-date">${m.d}</span></div><div class="t-city" style="font-size:18px">${m.r}</div><div class="small muted" style="margin-top:4px">${esc(m.w)}</div></div>`;
+  });
+  return out;
+}
+function vMe(){
+  const cities=["Amsterdam","Berlin","Prague","Vienna","Budapest","Munich"];
+  const spend=ME.spending.reduce((s,x)=>s+(+x.amt||0),0);
+  return `
+  <div class="sec-h">Your trip plan · notes per city</div>
+  ${cities.map(c=>`<div class="card"><b class="small">${c}</b><textarea data-plan="${c}" rows="2" style="margin-top:6px" placeholder="Plans, must-dos, meet points…">${esc(ME.plan[c]||"")}</textarea></div>`).join("")}
+  <div class="sec-h">Packing checklist</div>
+  <div class="card" id="packCard">
+    ${ME.packing.map((p,i)=>`<label class="tick ${p.done?"done":""}"><input type="checkbox" data-pack="${i}" ${p.done?"checked":""}><span>${esc(p.t)}</span></label>`).join("")}
+    <div class="addrow"><input id="packIn" placeholder="Add item…"><button class="btn sm" id="packAdd">Add</button></div>
+  </div>
+  <div class="sec-h">Spending tracker</div>
+  <div class="card">
+    <div class="row2"><b>Total spent</b><span class="mono" style="font-size:18px">£${spend.toFixed(2)}</span></div>
+    <div id="spendList" style="margin-top:8px">${ME.spending.map((x,i)=>`<div class="tick"><span style="flex:1">${esc(x.label)}</span><span class="mono xsmall">£${(+x.amt).toFixed(2)}</span><button class="del" data-spend="${i}">✕</button></div>`).join("")||'<p class="xsmall muted">Nothing logged yet.</p>'}</div>
+    <div class="addrow"><input id="spLabel" placeholder="What" style="flex:2"><input id="spAmt" type="number" inputmode="decimal" placeholder="£" style="flex:1"><button class="btn sm" id="spAdd">Add</button></div>
+  </div>`;
+}
+
+/* ---------- bars (async) ---------- */
+async function loadBars(){
+  BARS=await DB.getBars();
+  const cities=["Amsterdam","Berlin","Prague","Vienna","Budapest","Munich"];
+  let out=`<div class="sec-h">Bars & spots · everyone can add · vote favourites up</div>
+  <div class="card">
+    <select id="barCity">${cities.map(c=>`<option>${c}</option>`).join("")}</select>
+    <input id="barPlace" placeholder="Place name" style="margin-top:8px">
+    <textarea id="barNote" rows="2" placeholder="Why it's good — deals, vibe, tips…" style="margin-top:8px"></textarea>
+    <button class="btn sm" id="barAdd" style="margin-top:8px">Post spot</button>
+  </div>`;
+  cities.forEach(c=>{
+    const list=BARS.filter(b=>b.city===c).sort((a,b)=>(b.votes||0)-(a.votes||0));
+    if(!list.length)return;
+    out+=`<div class="sec-h">${c}</div>`;
+    list.forEach(b=>{
+      const voters=b.voters||[]; const voted=voters.includes(ME.name);
+      const mine=b.author===ME.name;
+      out+=`<div class="card"><div class="row2"><div><b>${esc(b.place)}</b> <span class="tag">${esc(b.city)}</span></div>
+        <button class="vote ${voted?"on":""}" data-vote="${b.id}">▲ ${b.votes||0}</button></div>
+        ${b.note?`<p class="small" style="margin-top:6px">${esc(b.note)}</p>`:""}
+        <div class="row2" style="margin-top:8px"><span class="xsmall muted">${esc(b.author||"")}</span>${mine?`<button class="del" data-delbar="${b.id}">Delete</button>`:""}</div>
+      </div>`;
+    });
+  });
+  $("view").innerHTML=out;
+  wireBars();
+}
+function wireBars(){
+  $("barAdd").onclick=async()=>{
+    const place=$("barPlace").value.trim(); if(!place)return;
+    await DB.addBar({city:$("barCity").value,place,note:$("barNote").value.trim(),author:ME.name,votes:0,voters:[]});
+    loadBars();
+  };
+  $("view").querySelectorAll("[data-vote]").forEach(btn=>btn.onclick=async()=>{
+    const id=isNaN(+btn.dataset.vote)?btn.dataset.vote:+btn.dataset.vote;
+    const b=BARS.find(x=>String(x.id)===String(id)); if(!b)return;
+    let voters=b.voters||[]; let votes=b.votes||0;
+    if(voters.includes(ME.name)){voters=voters.filter(n=>n!==ME.name);votes--;}else{voters.push(ME.name);votes++;}
+    await DB.updateBar(b.id,{votes,voters}); loadBars();
+  });
+  $("view").querySelectorAll("[data-delbar]").forEach(btn=>btn.onclick=async()=>{
+    const id=isNaN(+btn.dataset.delbar)?btn.dataset.delbar:+btn.dataset.delbar;
+    await DB.deleteBar(id); loadBars();
+  });
+}
+
+/* ---------- wiring for non-bar views ---------- */
+function wireView(){
+  if(TAB==="Home"){
+    DB.getShared("photo_album").then(v=>{const el=$("albumIn");if(el){el.value=v||"";if(v){const o=$("albumOpen");o.style.display="inline-block";o.href=v;}}});
+    const s=$("albumSave"); if(s)s.onclick=async()=>{const v=$("albumIn").value.trim();await DB.setShared("photo_album",v);const o=$("albumOpen");if(v){o.style.display="inline-block";o.href=v;}s.textContent="Saved";setTimeout(()=>s.textContent="Save link",1200);};
+  }
+  if(TAB==="Me"){
+    $("view").querySelectorAll("[data-plan]").forEach(ta=>ta.onchange=()=>{ME.plan[ta.dataset.plan]=ta.value;DB.saveMember(ME.name,{plan:ME.plan});});
+    $("view").querySelectorAll("[data-pack]").forEach(cb=>cb.onchange=()=>{ME.packing[+cb.dataset.pack].done=cb.checked;DB.saveMember(ME.name,{packing:ME.packing});cb.closest(".tick").classList.toggle("done",cb.checked);});
+    const pa=$("packAdd"); if(pa)pa.onclick=()=>{const v=$("packIn").value.trim();if(!v)return;ME.packing.push({t:v,done:false});DB.saveMember(ME.name,{packing:ME.packing});render();};
+    const sa=$("spAdd"); if(sa)sa.onclick=()=>{const label=$("spLabel").value.trim();const amt=parseFloat($("spAmt").value);if(!label||isNaN(amt))return;ME.spending.push({label,amt});DB.saveMember(ME.name,{spending:ME.spending});render();};
+    $("view").querySelectorAll("[data-spend]").forEach(b=>b.onclick=()=>{ME.spending.splice(+b.dataset.spend,1);DB.saveMember(ME.name,{spending:ME.spending});render();});
+  }
+}
+
+/* ---------- theme ---------- */
+function toggleTheme(){
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";
+  document.documentElement.setAttribute("data-theme",dark?"light":"dark");
+  $("themeBtn").textContent=dark?"☾":"☀";
+  DB.S("theme",dark?"light":"dark");
+}
+(function initTheme(){const t=DB.L("theme","light");if(t==="dark"){document.documentElement.setAttribute("data-theme","dark");}})();
+
+buildLogin();
+</script>
+</body>
+</html>
