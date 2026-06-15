@@ -195,23 +195,62 @@ const SEED_BARS = [
   {id:8,city:"Budapest",place:"Fogas (Instant-Fogas)",note:"Complex of ~10 different rooms. The one club worth going to. Heads up: clubs 21+ at weekends — go on weekdays.",author:"Abdul (rec)",votes:0,voters:[]}
 ];
 
+const LOCAL_GEMS = {
+ Amsterdam:[
+  ["Café Chris (Jordaan)","Oldest brown café in the Jordaan (1624). Locals, billiards, zero pretence."],
+  ["Café 't Smalle","Gorgeous canal-side brown café, great jenever, tiny waterside terrace in summer."],
+  ["Café Hegeraad","Local spot for apple pie — skip the tourist queue at Winkel 43 next door."],
+  ["Proeflokaal Arendsnest","Only-Dutch beer bar, huge tap list. Drink in the Jordaan / De Pijp / Noord — not Leidseplein."]
+ ],
+ Berlin:[
+  ["Späti street-drinking","Buy a €1–2 beer from a late shop and drink on the kerb — most Berlin thing there is. Kreuzberg / Neukölln / Friedrichshain."],
+  ["Klunkerkranich","Rooftop bar on top of a Neukölln car park — sunset views, locals, cheap."],
+  ["Hops & Barley (Friedrichshain)","Tiny local brewpub, own beer, neighbourhood crowd."],
+  ["BKK Bier Kombinat (Kreuzberg)","Cheap local craft beer, laid-back. Avoid the tourist strip Simon-Dach-Straße — wander Weserstraße instead."]
+ ],
+ Prague:[
+  ["Rock Bar Gorila (Smíchov)","Locals, cheapest beer we found, Czech food, metal music — off the tourist trail."],
+  ["U Sudu","Labyrinth of cellars; locals on the ground floor, goes on forever."],
+  ["Vzorkovna (Dog Bar)","Underground, alternative, very local — a proper experience."],
+  ["Bar Legenda 13","Friendly, cheap, easy to meet Czechs. Head to Žižkov for the local pub scene; skip Old Town Square bars (pricey)."]
+ ],
+ Vienna:[
+  ["Reinthaler's Beisl","Classic old Austrian pub behind St Stephen's — hearty food, locals."],
+  ["Alt Wien","Bohemian downtown dive, jukebox, cheap beer, cash only."],
+  ["Café Europa (District 7)","Late-night local crowd, food till 4am, not touristy."],
+  ["Heuriger wine taverns","If you've time, tram out to Nussdorf (Mayer am Pfarrplatz — Beethoven's house) or Stammersdorf. Skip touristy Grinzing."]
+ ],
+ Budapest:[
+  ["Pótkulcs","Hidden ruin bar with a leafy garden — the one locals keep to themselves."],
+  ["Csendes","Szimpla's laid-back cousin: retro, board games, conversation over chaos."],
+  ["Szimpla Kert","The original ruin bar — iconic but touristy now. Go Tue–Thu, not weekends."],
+  ["Szatyor Bar (Buda side)","Arty and more local. Locals avoid Szimpla/Fogas Fri–Sat — midweek is better."]
+ ],
+ Munich:[
+  ["Augustiner-Keller (near Hbf)","Rustic beer garden, Augustiner poured from wooden barrels — locals' favourite. A Maß = 1 litre."],
+  ["Hirschgarten","World's largest beer garden, next to a deer park. Very local, huge."],
+  ["Aumeister","Far north end of the English Garden — beautiful, few tourists make it up there."],
+  ["Hofbräukeller","Across the Isar — same beer as the touristy Hofbräuhaus, a fraction of the crowds. Most gardens let you bring your own food (not drinks)."]
+ ]
+};
+
 /* ---------- static trip content ---------- */
 function mapL(name,city){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name+", "+city); }
 
 const TIMETABLE = [
- {date:"Sat 27 Jun",city:"Amsterdam",train:"London St Pancras Intl → Amsterdam Centraal",dur:"~4h · Eurostar, direct (stops Brussels & Rotterdam — stay on board)",resv:"req",hostel:"Hostel The Globe Center",who:MEMBERS},
+ {date:"Sat 27 Jun",city:"Amsterdam",train:"London St Pancras → Bruxelles-Midi → Amsterdam Centraal",dur:"Eurostar 17:04 → 20:05, then Eurocity Direct on to Amsterdam",svc:"① Eurostar (reserve €35). ② Eurocity Direct — no reservation, ~hourly. It stops at Amsterdam Zuid, so change there for a local NS train to Centraal. Look up on the Rail Planner app.",resv:"req",hostel:"Hostel The Globe Center",who:MEMBERS},
  {date:"Sun 28 Jun",city:"Amsterdam",train:"Free day in Amsterdam",dur:"",resv:"",hostel:"Hostel The Globe Center",who:MEMBERS},
- {date:"Mon 29 Jun",city:"Berlin",train:"Amsterdam Centraal → Berlin Hbf",dur:"~5h50 · ICE, direct",resv:"opt",hostel:"MEININGER East Side Gallery",who:MEMBERS},
+ {date:"Mon 29 Jun",city:"Berlin",train:"Amsterdam Centraal → Berlin Hbf",dur:"~5h50 · direct",svc:"ICE International (Deutsche Bahn). Many services continue to Berlin Ostbahnhof — closer to your hostel, so check if yours does. Look up on bahn.de.",resv:"opt",hostel:"MEININGER East Side Gallery",who:MEMBERS},
  {date:"Tue 30 Jun",city:"Berlin",train:"Free day in Berlin",dur:"",resv:"",hostel:"MEININGER East Side Gallery",who:MEMBERS},
- {date:"Wed 1 Jul",city:"Prague",train:"Berlin Hbf → Prague hl.n.",dur:"~4h · EuroCity, direct (only a few/day — reserve)",resv:"opt",hostel:"Clown and Bard",who:["Olly","Milo","Alf","Tom","Luca"],note:"Jake heads home from Berlin today."},
+ {date:"Wed 1 Jul",city:"Prague",train:"Berlin Hbf → Praha hl.n.",dur:"~4h · direct",svc:"EuroCity (EC) — only a few direct trains a day. Worth reserving (~€5 on bahn.de).",resv:"opt",hostel:"Clown and Bard",who:["Olly","Milo","Alf","Tom","Luca"],note:"Jake heads home from Berlin today."},
  {date:"Thu 2 Jul",city:"Prague",train:"Free day in Prague",dur:"",resv:"",hostel:"Clown and Bard",who:["Olly","Milo","Alf","Tom","Luca"]},
- {date:"Fri 3 Jul",city:"Vienna",train:"Prague hl.n. → Vienna Hbf",dur:"~4h15 · railjet, direct",resv:"opt",hostel:"a&o Wien Hauptbahnhof",who:["Olly","Milo","Alf","Tom","Luca"]},
- {date:"Sat 4 Jul",city:"Budapest",train:"Vienna Hbf → Budapest Keleti",dur:"3h17 · railjet, direct",resv:"opt",hostel:"a&o Budapest City",who:["Olly","Milo","Alf","Tom","Luca"]},
+ {date:"Fri 3 Jul",city:"Vienna",train:"Praha hl.n. → Wien Hbf",dur:"~4h15 · direct",svc:"railjet (ÖBB / Czech RJ). Reservation optional — book on oebb.at if you want seats together.",resv:"opt",hostel:"a&o Wien Hauptbahnhof",who:["Olly","Milo","Alf","Tom","Luca"]},
+ {date:"Sat 4 Jul",city:"Budapest",train:"Wien Hbf → Budapest-Keleti",dur:"3h17 · direct",svc:"railjet (ÖBB). Reservation optional.",resv:"opt",hostel:"a&o Budapest City",who:["Olly","Milo","Alf","Tom","Luca"]},
  {date:"Sun 5 Jul",city:"Budapest",train:"Free day in Budapest",dur:"",resv:"",hostel:"a&o Budapest City",who:["Olly","Milo","Alf","Tom","Luca"]},
- {date:"Mon 6 Jul",city:"Vienna",train:"Budapest Keleti → Vienna Hbf",dur:"2h40 · railjet, direct",resv:"opt",hostel:"Do Step Inn Home",who:["Olly","Milo","Alf","Tom"],note:"Luca heads home from Budapest today."},
- {date:"Tue 7 Jul",city:"Munich",train:"Vienna Hbf → Munich Hbf",dur:"4h15 · railjet, direct",resv:"opt",hostel:"Jaeger's Munich",who:["Olly","Milo","Alf","Tom"]},
+ {date:"Mon 6 Jul",city:"Vienna",train:"Budapest-Keleti → Wien Hbf",dur:"2h40 · direct",svc:"railjet (ÖBB). Reservation optional.",resv:"opt",hostel:"Do Step Inn Home",who:["Olly","Milo","Alf","Tom"],note:"Luca heads home from Budapest today."},
+ {date:"Tue 7 Jul",city:"Munich",train:"Wien Hbf → München Hbf",dur:"4h15 · direct",svc:"railjet (ÖBB). Busy in summer — worth reserving (~€5 on oebb.at).",resv:"opt",hostel:"Jaeger's Munich",who:["Olly","Milo","Alf","Tom"]},
  {date:"Wed 8 Jul",city:"Munich",train:"Free day in Munich",dur:"",resv:"",hostel:"Jaeger's Munich",who:["Olly","Milo","Alf","Tom"]},
- {date:"Thu 9 Jul",city:"Home",train:"Munich Airport (MUC) → London Gatwick · easyJet",dur:"Dep 21:50 → Arr 22:55 (UK). Full last day in Munich.",resv:"",hostel:"—",who:["Olly","Milo","Alf","Tom"]}
+ {date:"Thu 9 Jul",city:"Home",train:"München Hbf → Munich Airport (MUC) → London Gatwick",dur:"easyJet dep 21:50 → arr 22:55 (UK)",svc:"To the airport: S-Bahn S1 or S8 from München Hbf, ~45 min, ~€13 (not on the pass). Full last day in Munich first.",resv:"",hostel:"—",who:["Olly","Milo","Alf","Tom"]}
 ];
 
 const HOSTELS = [
@@ -231,14 +270,51 @@ const PASSES = [
 ];
 
 const WORLDCUP = [
- {d:"Sat 27 Jun",r:"Final group-stage matches",w:"Last round of groups — who qualifies decided"},
- {d:"Sun 28 Jun – Fri 3 Jul",r:"Round of 32",w:"2–4 games/day · CEST kickoffs ~18:00, 21:00–23:00, and 02:00–03:30 (Mexico late ones)"},
- {d:"Sat 4 Jul – Tue 7 Jul",r:"Round of 16",w:"2 games/day · CEST ~18:00–23:00, some 01:00–02:00"},
- {d:"Wed 8 Jul",r:"Rest day",w:"No matches"},
- {d:"Thu 9 Jul",r:"Quarter-finals begin",w:"You fly home this evening (21:50)"}
+ {round:"Final group games", dates:"Sat 27 Jun", note:"Last round of group matches — qualifiers for the Round of 32 decided.", games:[]},
+ {round:"Round of 32", dates:"Sun 28 Jun – Fri 3 Jul", note:"16 games over 6 days. Teams are decided by group results — below are the fixture slots & kickoff times. All times CEST (the same in every city you're in).", games:[
+   {ko:"18:00", slot:"Group L winner v a 3rd-placed team", ven:"Atlanta"},
+   {ko:"19:00", slot:"Group C winner v Group F runner-up", ven:"Houston"},
+   {ko:"19:00", slot:"Group E runner-up v Group I runner-up", ven:"Arlington (Dallas)"},
+   {ko:"21:00", slot:"Group A runner-up v Group B runner-up", ven:"Los Angeles"},
+   {ko:"22:00", slot:"Group G winner v a 3rd-placed team", ven:"Seattle"},
+   {ko:"22:30", slot:"Group E winner v a 3rd-placed team", ven:"Boston (Foxborough)"},
+   {ko:"23:00", slot:"Group I winner v a 3rd-placed team", ven:"New York / New Jersey"},
+   {ko:"02:00*", slot:"West-coast tie", ven:"San Francisco Bay"},
+   {ko:"03:00*", slot:"Group F winner v Group C runner-up", ven:"Guadalajara, Mexico"},
+   {ko:"03:00*", slot:"Group A winner v a 3rd-placed team", ven:"Mexico City"},
+   {ko:"03:30*", slot:"Group K winner v a 3rd-placed team", ven:"Kansas City"}
+ ]},
+ {round:"Round of 16", dates:"Sat 4 Jul – Tue 7 Jul", note:"8 games, ~2 per day. Winners of the Round of 32 ties meet.", games:[
+   {ko:"18:00", slot:"Winners of R32 ties (Atlanta path)", ven:"Atlanta"},
+   {ko:"19:00", slot:"Winners of R32 ties (Houston path)", ven:"Houston"},
+   {ko:"21:00", slot:"Winners of R32 ties (Dallas path)", ven:"Arlington (Dallas)"},
+   {ko:"22:00", slot:"Winners of R32 ties (NJ path)", ven:"New York / New Jersey"},
+   {ko:"22:00", slot:"Winners of R32 ties (Vancouver path)", ven:"Vancouver"},
+   {ko:"23:00", slot:"Winners of R32 ties (Philadelphia path)", ven:"Philadelphia"},
+   {ko:"02:00*", slot:"Winners of R32 ties (Mexico path)", ven:"Mexico City"},
+   {ko:"02:00*", slot:"Winners of R32 ties (Seattle path)", ven:"Seattle"}
+ ]},
+ {round:"Rest day", dates:"Wed 8 Jul", note:"No matches.", games:[]},
+ {round:"Quarter-finals begin", dates:"Thu 9 Jul", note:"QFs start the day you fly home (flight 21:50) — you could catch an early-evening one before heading to the airport.", games:[
+   {ko:"21:00", slot:"Quarter-final 1 — R16 winners", ven:"USA"},
+   {ko:"22:00", slot:"Quarter-final 2 — R16 winners", ven:"USA"}
+ ]}
 ];
 
-const PACKING_SEED = ["Passport (issued <10y, valid 3m+ after trip)","Interrail pass in Rail Planner app","Eurostar reservation","easyJet boarding pass + hold-bag booked","Travel insurance docs","GHIC / EHIC card","Parental consent letter + copy of parent ID","Phone + charger + EU plug adapter","Power bank","Cash: EUR + some CZK (Prague) + HUF (Budapest)","Card with no foreign-transaction fees"];
+const DOCS_CRUCIAL = [
+ "Passport — issued less than 10 years before 27 Jun, valid 3+ months after you get home",
+ "Interrail pass — loaded in the Rail Planner app, with your name filled in",
+ "Eurostar reservation (27 Jun) — screenshot + in the app",
+ "easyJet boarding pass + hold-bag confirmation (9 Jul)",
+ "Travel insurance policy + 24-hour emergency number",
+ "GHIC or EHIC card",
+ "Signed parental consent letter + a photocopy of the signing parent's photo ID",
+ "Hostel parental-consent forms (Berlin, Prague, Vienna, Budapest, Munich)",
+ "A photo/copy of your passport, kept separately from the original",
+ "Some cash: EUR, plus CZK for Prague & HUF for Budapest"
+];
+const CLOTHING_NOTE = "Late June–July is hot (often 25–32°C) with the odd thunderstorm. Pack light — plan to re-wear and do one hostel wash mid-trip. Everything should fit in one backpack you can carry up hostel stairs and onto busy trains.";
+const PACKING_SEED = ["6–7 T-shirts / tops","2 pairs of shorts","1 pair light trousers / jeans","1 going-out outfit (some clubs want smart-ish — no shorts/flip-flops)","Underwear & socks (~7 days)","Swimwear (Munich's Isar, Budapest baths)","Light hoodie or jumper (evenings + air-con trains)","Packable rain jacket","Comfy broken-in walking shoes + sliders/flip-flops","Sunglasses, cap & sun cream","Phone + charger","EU plug adapter","Power bank","Toiletries / washbag","Quick-dry travel towel","Padlock for hostel lockers","Refillable water bottle","Small day bag"];
 
 /* ---------- app state ---------- */
 let ME=null, selName=null, TAB="Home", BARS=[];
@@ -336,6 +412,7 @@ function vTimetable(){
       <div class="t-city">${t.city}</div>
       <div class="t-train"><b>${esc(t.train)}</b></div>
       ${t.dur?`<div class="small muted">${esc(t.dur)}</div>`:""}
+      ${t.svc?`<div class="xsmall" style="margin-top:6px;color:var(--teal)">🚆 ${esc(t.svc)}</div>`:""}
       ${t.hostel!=="—"?`<div class="small" style="margin-top:6px">Stay: ${esc(t.hostel)}</div>`:""}
       ${t.note?`<div class="small" style="margin-top:6px;color:var(--brass)">${esc(t.note)}</div>`:""}
       ${legTag(t.who)}
@@ -408,9 +485,15 @@ function vMoney(){
   <p class="xsmall muted" style="margin-top:8px">Reconcile hostel totals against your booking confirmation emails — the cost table and bookings differed. Track your own spend in the Me tab.</p></div>`;
 }
 function vWorldCup(){
-  let out=`<div class="banner">Your window covers the Round of 32, Round of 16 and the first quarter-finals. Kickoffs are mostly evening/early-hours CEST, so days stay free. Teams confirmed after the group stage — live bracket on BBC Sport / ITV / FIFA.</div>`;
-  WORLDCUP.forEach(m=>{
-    out+=`<div class="card"><div class="row2"><span class="t-date">${m.d}</span></div><div class="t-city" style="font-size:18px">${m.r}</div><div class="small muted" style="margin-top:4px">${esc(m.w)}</div></div>`;
+  let out=`<div class="banner">All kickoffs below are in <b>CEST</b> — and every city on your trip is on CEST, so the time's the same wherever you are. Knockout teams are decided by group results; these are the fixture slots. Full live bracket: BBC Sport / ITV / FIFA. <br>* = after midnight, rolls into the next morning.</div>`;
+  WORLDCUP.forEach(r=>{
+    out+=`<div class="card">
+      <div class="row2"><div class="t-city" style="font-size:18px">${r.round}</div><span class="t-date">${r.dates}</span></div>
+      <div class="small muted" style="margin-top:4px">${esc(r.note)}</div>`;
+    if(r.games.length){
+      out+=`<table class="tbl" style="margin-top:10px">`+r.games.map(g=>`<tr><td style="white-space:nowrap"><b class="mono">${g.ko}</b></td><td>${esc(g.slot)}</td><td>${esc(g.ven)}</td></tr>`).join("")+`</table>`;
+    }
+    out+=`</div>`;
   });
   return out;
 }
@@ -420,6 +503,13 @@ function vMe(){
   return `
   <div class="sec-h">Your trip plan · notes per city</div>
   ${cities.map(c=>`<div class="card"><b class="small">${c}</b><textarea data-plan="${c}" rows="2" style="margin-top:6px" placeholder="Plans, must-dos, meet points…">${esc(ME.plan[c]||"")}</textarea></div>`).join("")}
+  <div class="sec-h">Crucial documents</div>
+  <div class="card" style="border-color:var(--brass)">
+    ${DOCS_CRUCIAL.map(d=>`<div class="small" style="padding:5px 0;border-bottom:1px solid var(--line)">📄 ${esc(d)}</div>`).join("")}
+    <p class="xsmall muted" style="margin-top:8px">Reference list — keep your actual scans in your own private cloud, not here.</p>
+  </div>
+  <div class="sec-h">Clothing guide</div>
+  <div class="card"><p class="small">${CLOTHING_NOTE}</p></div>
   <div class="sec-h">Packing checklist</div>
   <div class="card" id="packCard">
     ${ME.packing.map((p,i)=>`<label class="tick ${p.done?"done":""}"><input type="checkbox" data-pack="${i}" ${p.done?"checked":""}><span>${esc(p.t)}</span></label>`).join("")}
@@ -437,7 +527,15 @@ function vMe(){
 async function loadBars(){
   BARS=await DB.getBars();
   const cities=["Amsterdam","Berlin","Prague","Vienna","Budapest","Munich"];
-  let out=`<div class="sec-h">Bars & spots · everyone can add · vote favourites up</div>
+  let out=`<div class="banner">Two sections: <b>Local gems</b> (hand-picked, non-touristy) below, then the <b>group board</b> where anyone can add spots and vote.</div>`;
+  out+=`<div class="sec-h">Local gems · not tourist traps</div>`;
+  cities.forEach(c=>{
+    if(!LOCAL_GEMS[c])return;
+    out+=`<div class="card"><div class="t-city" style="font-size:17px;margin-bottom:6px">${c}</div>`+
+      LOCAL_GEMS[c].map(g=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b class="small">${esc(g[0])}</b><div class="xsmall muted" style="margin-top:2px">${esc(g[1])}</div><a class="maplink xsmall" href="${mapL(g[0].replace(/ \(.*\)/,''),c)}">▸ Map</a></div>`).join("")+
+      `</div>`;
+  });
+  out+=`<div class="sec-h">Group board · everyone can add · vote favourites up</div>
   <div class="card">
     <select id="barCity">${cities.map(c=>`<option>${c}</option>`).join("")}</select>
     <input id="barPlace" placeholder="Place name" style="margin-top:8px">
